@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Empresa - CyberVision Holding</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body class="admin-body">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="company-brand">
+                <i class="fas fa-satellite-dish brand-icon"></i>
+                <div class="brand-text">
+                    <h3>CyberVision</h3>
+                    <span>Holding Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a th:href="@{/admin/dashboard}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/empresas}" class="nav-link active">
+                    <i class="fas fa-building"></i>
+                    <span>Empresas</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/vendedores}" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    <span>Vendedores</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/asesores}" class="nav-link">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Asesores</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle user-avatar"></i>
+                <div class="user-details">
+                    <strong>Administrador</strong>
+                    <small>Sistema Holding</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="logout-btn border-0 bg-transparent">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="content-header">
+            <div class="header-left">
+                <h1 th:text="${empresa.id == null ? 'Nueva Empresa' : 'Editar Empresa'}">Gestión de Empresa</h1>
+            </div>
+        </header>
+
+        <!-- Form Content -->
+        <div class="container-fluid p-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/admin/empresa/save}" th:object="${empresa}" method="post">
+                        <input type="hidden" th:field="*{id}" />
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label">Nombre de la Empresa</label>
+                                <input type="text" class="form-control" id="nombre" th:field="*{nombre}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="pais" class="form-label">País Sede</label>
+                                <select class="form-select" id="pais" th:field="*{pais}" required>
+                                    <option value="" disabled selected>Seleccione un país</option>
+                                    <option th:each="p : ${paises}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="facturacion" class="form-label">Facturación Anual</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" class="form-control" id="facturacion"
+                                        th:field="*{facturacionAnual}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fechaEntrada" class="form-label">Fecha de Entrada</label>
+                                <input type="date" class="form-control" id="fechaEntrada" th:field="*{fechaEntrada}"
+                                    th:value="${empresa.fechaEntrada != null ? empresa.fechaEntrada : #temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="numeroVendedores" class="form-label">Número de Vendedores (Inicial)</label>
+                                <input type="number" class="form-control" id="numeroVendedores"
+                                    th:field="*{numeroVendedores}" min="0" required>
+                                <div class="form-text">Este valor se actualizará automáticamente al asignar vendedores.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/admin/empresas}" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set default date to today if creating a new empresa
+        document.addEventListener('DOMContentLoaded', function () {
+            const fechaEntradaInput = document.getElementById('fechaEntrada');
+            const isNewEmpresa = !document.querySelector('input[name="id"]').value;
+
+            if (isNewEmpresa && !fechaEntradaInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                fechaEntradaInput.value = today;
+            }
+
+            // Set max date to today to prevent future dates
+            fechaEntradaInput.max = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+
+</html>

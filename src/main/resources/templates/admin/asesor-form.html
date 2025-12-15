@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Asesor - CyberVision Holding</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body class="admin-body">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="company-brand">
+                <i class="fas fa-satellite-dish brand-icon"></i>
+                <div class="brand-text">
+                    <h3>CyberVision</h3>
+                    <span>Holding Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a th:href="@{/admin/dashboard}" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/empresas}" class="nav-link">
+                    <i class="fas fa-building"></i>
+                    <span>Empresas</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/vendedores}" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    <span>Vendedores</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/asesores}" class="nav-link active">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Asesores</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/paises}" class="nav-link">
+                    <i class="fas fa-globe-americas"></i>
+                    <span>Países</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/reportes}" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reportes</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-details">
+                    <strong>Administrador</strong>
+                    <small>Sistema Holding</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="logout-btn border-0 bg-transparent">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="content-header">
+            <div class="header-left">
+                <button class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="contentTitle">Nuevo Asesor</h1>
+            </div>
+            <div class="header-right">
+                <a th:href="@{/admin/asesores}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Volver
+                </a>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <section class="content-grid" id="mainContent">
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/admin/asesor/save}" th:object="${asesor}" method="post">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="asesorCodigo" class="form-label">Código *</label>
+                                <input type="text" class="form-control" id="asesorCodigo" th:field="*{codigo}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="asesorNombre" class="form-label">Nombre Completo *</label>
+                                <input type="text" class="form-control" id="asesorNombre" th:field="*{nombre}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="asesorDireccion" class="form-label">Dirección</label>
+                                <input type="text" class="form-control" id="asesorDireccion" th:field="*{direccion}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="asesorTitulacion" class="form-label">Titulación</label>
+                                <input type="text" class="form-control" id="asesorTitulacion" th:field="*{titulacion}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="asesorEmpresas" class="form-label">Empresas Asignadas</label>
+                                <select class="form-select" id="asesorEmpresas" th:field="*{empresas}" multiple>
+                                    <option th:each="e : ${empresas}" th:value="${e.id}" th:text="${e.nombre}">Empresa
+                                    </option>
+                                </select>
+                                <small class="text-muted">Mantenga presionado Ctrl para seleccionar múltiples</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="asesorAreas" class="form-label">Áreas de Especialización</label>
+                                <select class="form-select" id="asesorAreas" th:field="*{areas}" multiple>
+                                    <option th:each="a : ${areas}" th:value="${a.id}" th:text="${a.nombre}">Área
+                                    </option>
+                                </select>
+                                <small class="text-muted">Mantenga presionado Ctrl para seleccionar múltiples</small>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary">Guardar Asesor</button>
+                                <a th:href="@{/admin/asesores}" class="btn btn-secondary">Cancelar</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

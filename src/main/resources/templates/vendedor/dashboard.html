@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendedor Dashboard - CyberVision Holding</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body class="vendedor-body">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="company-brand">
+                <i class="fas fa-satellite-dish brand-icon"></i>
+                <div class="brand-text">
+                    <h3>CyberVision</h3>
+                    <span>Vendedor</span>
+                </div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a th:href="@{/vendedor/dashboard}" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Mi Dashboard</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle user-avatar"></i>
+                <div class="user-details">
+                    <strong>Vendedor</strong>
+                    <small>Sistema Holding</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="logout-btn border-0 bg-transparent">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="header-left">
+                <h1>Mi Dashboard</h1>
+            </div>
+        </header>
+
+        <section class="content-grid">
+            <!-- Stats Cards -->
+            <section class="stats-section">
+                <div class="row g-4">
+                    <div class="col-xl-4 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon vendedor">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 th:text="${captadosCount}">0</h3>
+                                <p>Vendedores Captados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mi Empresa y Red -->
+            <section class="mt-4">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <h2>Mi Empresa</h2>
+                        <div class="card" th:if="${empresa != null}">
+                            <div class="card-body">
+                                <h5 class="card-title" th:text="${empresa.nombre}">Nombre Empresa</h5>
+                                <p class="card-text">
+                                    <strong>Facturación Anual:</strong> <span
+                                        th:text="${empresa.facturacionAnual}">$0.00</span><br>
+                                    <strong>Fecha Ingreso:</strong> <span th:text="${empresa.fechaEntrada}">Fecha</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="card" th:if="${empresa == null}">
+                            <div class="card-body">
+                                <p class="text-muted">No estás asignado a ninguna empresa.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <h2>Mi Red de Vendedores</h2>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Código</th>
+                                                <th>Nombre</th>
+                                                <th>Fecha Captación</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="captado : ${captados}">
+                                                <td th:text="${captado.codigo}">Código</td>
+                                                <td th:text="${captado.nombre}">Nombre</td>
+                                                <td th:text="${captado.fechaCaptacion}">Fecha</td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(captados)}">
+                                                <td colspan="3" class="text-center">No has captado vendedores aún.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+</body>
+
+</html>
