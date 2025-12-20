@@ -5,6 +5,9 @@ import com.holding.holding_management_system.model.Area;
 import com.holding.holding_management_system.model.Empresa;
 import com.holding.holding_management_system.repository.AreaRepository;
 import com.holding.holding_management_system.repository.EmpresaRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,12 +25,14 @@ public class AreaService {
     }
 
     // Obtener todas las áreas
+    @Cacheable(value = "areas", key = "'all'")
     public List<AreaDTO> obtenerTodas() {
         List<Area> areas = areaRepository.findAll();
         return areas.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
     // Obtener un área por ID
+    @Cacheable(value = "areas", key = "#id")
     public AreaDTO obtenerPorId(Long id) {
         Area area = areaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Área no encontrada con ID: " + id));
@@ -35,6 +40,7 @@ public class AreaService {
     }
 
     // Crear una nueva área
+    @CacheEvict(value = "areas", allEntries = true)
     public AreaDTO guardar(AreaDTO areaDTO) {
         Area area = convertToEntity(areaDTO);
         Area nuevaArea = areaRepository.save(area);
@@ -42,6 +48,10 @@ public class AreaService {
     }
 
     // Actualizar un área existente
+    @Caching(evict = {
+        @CacheEvict(value = "areas", key = "#id"),
+        @CacheEvict(value = "areas", key = "'all'")
+    })
     public AreaDTO actualizar(Long id, AreaDTO areaDTO) {
         Area areaExistente = areaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Área no encontrada con ID: " + id));
@@ -62,6 +72,10 @@ public class AreaService {
     }
 
     // Eliminar un área
+    @Caching(evict = {
+        @CacheEvict(value = "areas", key = "#id"),
+        @CacheEvict(value = "areas", key = "'all'")
+    })
     public void eliminar(Long id) {
         areaRepository.deleteById(id);
     }

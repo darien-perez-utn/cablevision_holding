@@ -2,6 +2,9 @@ package com.holding.holding_management_system.service;
 
 import com.holding.holding_management_system.dto.AsesorDTO;
 import com.holding.holding_management_system.dto.AsignacionDTO;
+import com.holding.holding_management_system.exception.BusinessException;
+import com.holding.holding_management_system.exception.DuplicateResourceException;
+import com.holding.holding_management_system.exception.ResourceNotFoundException;
 import com.holding.holding_management_system.model.Asesor;
 import com.holding.holding_management_system.model.Area;
 import com.holding.holding_management_system.model.Asignacion;
@@ -14,12 +17,22 @@ import com.holding.holding_management_system.repository.AsignacionRepository;
 import com.holding.holding_management_system.repository.EmpresaRepository;
 import com.holding.holding_management_system.repository.UsuarioRepository;
 import com.holding.holding_management_system.repository.RolRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Servicio para gestión de asesores.
+ * Crea automáticamente usuarios de login cuando se registra un nuevo asesor.
+ */
+@Slf4j
 @Service
 public class AsesorService {
 
@@ -48,12 +61,14 @@ public class AsesorService {
     }
 
     // Obtener todos los asesores
+    @Cacheable(value = "asesores", key = "'all'")
     public List<AsesorDTO> obtenerTodos() {
         List<Asesor> asesores = asesorRepository.findAll();
         return asesores.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
     // Obtener un asesor por ID
+    @Cacheable(value = "asesores", key = "#id")
     public AsesorDTO obtenerPorId(Long id) {
         Asesor asesor = asesorRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Asesor no encontrado con ID: " + id));
@@ -61,9 +76,23 @@ public class AsesorService {
     }
 
     // Crear un nuevo asesor
+    @Transactional
+    @CacheEvict(value = "asesores", allEntries = true)
     public AsesorDTO guardar(AsesorDTO asesorDTO) {
-        if (asesorDTO.getCodigo() == null || asesorDTO.getCodigo().isEmpty()) {
-            throw new RuntimeException("El código del asesor es obligatorio");
+        log.info("Creando nuevo asesor con código: {}", asesorDTO.getCodigo());
+        
+        if (asesorDTO.getCodigo() == null || asesorDTO.getCodigo().trim().isEmpty()) {
+            throw new BusinessException("El código del asesor es obligatorio");
+        }
+        
+        // Validar longitud mínima para BCrypt
+        if (asesorDTO.getCodigo().trim().length() < 4) {
+            throw new BusinessException("El código del asesor debe tener al menos 4 caracteres para seguridad");
+        }
+        
+        // Verificar si ya existe un asesor con ese código
+        if (usuarioRepository.findByUsername(asesorDTO.getCodigo()).isPresent()) {
+            throw new DuplicateResourceException("Asesor", "código", asesorDTO.getCodigo());
         }
 
         Asesor asesor = convertToEntity(asesorDTO);
@@ -71,7 +100,8 @@ public class AsesorService {
 
         // Crear usuario para login (username y password = codigo del asesor)
         crearUsuarioParaAsesor(nuevoAsesor);
-
+        
+        log.debug("Asesor creado con ID: {}", nuevoAsesor.getId());
         return convertToDTO(nuevoAsesor);
     }
 
@@ -181,22 +211,54 @@ public class AsesorService {
     /**
      * Crea un usuario en la tabla Usuario para que el asesor pueda hacer login.
      * Username y password inicial = codigo del asesor (hasheado con BCrypt)
+     * 
+     * IMPORTANTE: El asesor podrá iniciar sesión con:
+     * - Username: su código de asesor
+     * - Password: su código de asesor (debe cambiarse en primer login)
      */
     private void crearUsuarioParaAsesor(Asesor asesor) {
+        log.debug("Intentando crear usuario para asesor: {}", asesor.getCodigo());
+        
         // Verificar si ya existe un usuario con ese username
         if (usuarioRepository.findByUsername(asesor.getCodigo()).isPresent()) {
-            // Ya existe, no crear duplicado
+            log.warn("Usuario con username '{}' ya existe, no se creará duplicado", asesor.getCodigo());
             return;
         }
 
-        // Buscar el rol ASESOR en la base de datos
-        Rol rolAsesor = rolRepository.findByNombre("ROLE_ASESOR")
-                .orElseThrow(() -> new RuntimeException("Rol ASESOR no encontrado. Asegúrate de que los roles estén inicializados."));
+        try {
+            // Buscar el rol ASESOR en la base de datos
+            Rol rolAsesor = rolRepository.findByNombre("ROLE_ASESOR")
+                    .orElseThrow(() -> new BusinessException(
+                        "Rol ASESOR no encontrado en la base de datos. " +
+                        "Asegúrate de ejecutar DataInitializer correctamente."));
+            
+            log.debug("Rol ASESOR encontrado con ID: {}", rolAsesor.getId());
 
-        Usuario usuario = new Usuario();
-        usuario.setUsername(asesor.getCodigo());
-        usuario.setPassword(passwordEncoder.encode(asesor.getCodigo())); // Password = codigo (hasheado)
-        usuario.agregarRol(rolAsesor); // Usar método que gestiona la relación bidireccional
-        usuarioRepository.save(usuario);
+            Usuario usuario = new Usuario();
+            usuario.setUsername(asesor.getCodigo());
+            
+            // Hashear password con BCrypt
+            String passwordHasheada = passwordEncoder.encode(asesor.getCodigo());
+            usuario.setPassword(passwordHasheada);
+            
+            // Importante: NO usar agregarRol() que puede causar LazyInitializationException
+            // Usar getRoles().add() directamente
+            usuario.getRoles().add(rolAsesor);
+            
+            // Guardar usuario
+            Usuario usuarioGuardado = usuarioRepository.save(usuario);
+            
+            log.info("✅ Usuario creado exitosamente para asesor '{}' con ID: {}. " +
+                    "Puede iniciar sesión con username='{}' y password='{}' (su código)",
+                    asesor.getNombre(), usuarioGuardado.getId(), asesor.getCodigo(), asesor.getCodigo());
+                    
+        } catch (Exception e) {
+            log.error("❌ Error al crear usuario para asesor '{}': {}", 
+                    asesor.getCodigo(), e.getMessage(), e);
+            throw new BusinessException(
+                "Error al crear credenciales de login para el asesor. " +
+                "El asesor fue creado pero no podrá iniciar sesión. " +
+                "Contacte al administrador.");
+        }
     }
 }

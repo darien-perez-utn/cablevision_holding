@@ -88,7 +88,7 @@ public class SecurityConfig {
 
                 // Configuración de Remember-Me
                 .rememberMe(remember -> remember
-                        .key("uniqueAndSecretKey123456789") // Cambiar por una clave más segura en producción
+                        .key(System.getenv().getOrDefault("REMEMBER_ME_KEY", "defaultDevKeyChangeInProduction")) // Externalizado
                         .tokenValiditySeconds(86400 * 7) // 7 días
                         .userDetailsService(userDetailsService)
                         .rememberMeParameter("remember-me")

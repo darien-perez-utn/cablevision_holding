@@ -4,72 +4,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - CyberVision Holding</title>
+    <title>Iniciar Sesión - CyberVision Holding</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 
 <body class="login-body">
-    <div class="login-container">
-        <div class="login-card">
-            <div class="login-header text-center">
-                <div class="logo-container">
+    <div class="login-wrapper">
+        <!-- Lado izquierdo: Formulario -->
+        <div class="login-left">
+            <div class="login-content">
+                <div class="logo-section">
                     <i class="fas fa-satellite-dish logo-icon"></i>
-                </div>
-                <h1 class="company-name">CyberVision <strong>Holding</strong></h1>
-                <p class="system-description">Sistema de Gestión de Holding</p>
-            </div>
-
-            <div>
-                <!-- Mensaje de error -->
-                <div th:if="${param.error}" class="alert alert-danger" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    Usuario o contraseña incorrectos
+                    <h2 class="brand-name">CyberVision <span class="brand-highlight">Holding</span></h2>
                 </div>
 
-                <!-- Mensaje de logout -->
-                <div th:if="${param.logout}" class="alert alert-success" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
-                    Has cerrado sesión correctamente
-                </div>
+                <div class="form-section">
+                    <h1 class="login-title">Ingresa tu usuario</h1>
+                    <p class="login-subtitle">Accedé con el email que te registraste o con tu código de empleado</p>
 
-                <form th:action="@{/auth/login-process}" method="post" class="login-form">
-                    <div class="form-group">
-                        <label for="username" class="form-label">
-                            <i class="fas fa-user me-2"></i>
-                            Usuario
-                        </label>
-                        <input type="text" id="username" name="username" class="form-control"
-                            placeholder="Ingrese su usuario" required autofocus>
+                    <!-- Mensajes de error/logout -->
+                    <div th:if="${param.error}" class="alert alert-danger custom-alert" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        Usuario o contraseña incorrectos
                     </div>
 
-                    <div class="form-group">
-                        <label for="password" class="form-label">
-                            <i class="fas fa-lock me-2"></i>
-                            Contraseña
-                        </label>
-                        <input type="password" id="password" name="password" class="form-control"
-                            placeholder="Ingrese su contraseña" required>
+                    <div th:if="${param.logout}" class="alert alert-success custom-alert" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Has cerrado sesión correctamente
                     </div>
 
-                    <button type="submit" class="login-btn">
-                        <i class="fas fa-sign-in-alt me-2"></i>
-                        Iniciar Sesión
-                    </button>
-                </form>
-            </div>
+                    <form th:action="@{/auth/login-process}" method="post" class="modern-form">
+                        <div class="form-floating mb-3">
+                            <input type="text" 
+                                   class="form-control modern-input" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Código o email"
+                                   required 
+                                   autofocus>
+                            <label for="username">
+                                <i class="fas fa-user me-2"></i>Código o Email
+                            </label>
+                        </div>
 
-            <div class="login-footer text-center">
-                <div class="security-notice">
-                    <i class="fas fa-shield-alt me-1"></i>
-                    Sistema seguro - Acceso restringido
+                        <div class="form-floating mb-3">
+                            <input type="password" 
+                                   class="form-control modern-input" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Contraseña"
+                                   required>
+                            <label for="password">
+                                <i class="fas fa-lock me-2"></i>Contraseña
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-modern-primary w-100">
+                            Continuar
+                        </button>
+                    </form>
+
+                    <div class="help-section">
+                        <a href="#" class="help-link">
+                            <i class="fas fa-question-circle me-1"></i>Olvidé mi usuario
+                        </a>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-title">
+                            <i class="fas fa-info-circle me-2"></i>¿Cómo podés iniciar sesión?
+                        </div>
+                        <ul class="info-list">
+                            <li><strong>Email:</strong> con la contraseña que elegiste.</li>
+                            <li><strong>Código de empleado:</strong> con tu código asignado por el administrador.</li>
+                        </ul>
+                    </div>
                 </div>
-                <div class="version">v1.0 | CableVision Holding</div>
+
+                <div class="footer-section">
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt me-2"></i>Conexión segura
+                    </div>
+                    <div class="version-info">v1.0.0 | Sistema de Gestión de Holding</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lado derecho: Imagen -->
+        <div class="login-right">
+            <div class="image-overlay">
+                <div class="overlay-content">
+                    <h2 class="overlay-title">
+                        <i class="fas fa-building me-3"></i>
+                        Gestión Empresarial
+                    </h2>
+                    <p class="overlay-text">
+                        Administra empresas, vendedores y asesores de forma centralizada y eficiente.
+                    </p>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <i class="fas fa-users"></i>
+                            <span>Gestión de Usuarios</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Análisis en Tiempo Real</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-lock"></i>
+                            <span>Seguridad Avanzada</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-globe"></i>
+                            <span>Operación Global</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

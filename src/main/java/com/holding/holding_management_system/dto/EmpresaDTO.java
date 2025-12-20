@@ -1,109 +1,58 @@
 package com.holding.holding_management_system.dto;
 
-import java.util.List;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDate;
+import java.util.List;
 
+/**
+ * DTO para transferencia de datos de Empresa.
+ * 
+ * Mejoras implementadas:
+ * - Bean Validation para validación declarativa
+ * - Lombok para reducir boilerplate (getters/setters/constructores)
+ * - Mensajes de error descriptivos en español
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class EmpresaDTO {
+    
     private Long id;
+    
+    @NotBlank(message = "El nombre de la empresa es obligatorio")
+    @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres")
     private String nombre;
+    
+    @NotNull(message = "La facturación anual es obligatoria")
+    @PositiveOrZero(message = "La facturación anual debe ser cero o positiva")
+    @DecimalMin(value = "0.0", message = "La facturación no puede ser negativa")
     private Double facturacionAnual;
+    
+    @NotNull(message = "El número de vendedores es obligatorio")
+    @PositiveOrZero(message = "El número de vendedores debe ser cero o positivo")
+    @Max(value = 10000, message = "El número de vendedores no puede exceder 10,000")
     private Integer numeroVendedores;
-    private Long paisId; // Solo el nombre del país
-    private List<String> areas; // Lista de nombres de áreas
-    private List<String> vendedores; // Lista de nombres de vendedores
+    
+    @Positive(message = "El ID del país debe ser positivo")
+    private Long paisId;
+    
+    private List<String> areas;
+    private List<String> vendedores;
+    
+    @NotNull(message = "La fecha de entrada es obligatoria")
+    @PastOrPresent(message = "La fecha de entrada no puede ser futura")
     private LocalDate fechaEntrada;
-    // private Long sedePaisId; // Removed
-
-    // Constructor sin argumentos (necesario para Jackson)
-    public EmpresaDTO() {
-    }
-
-    // Constructor con 5 argumentos
-    public EmpresaDTO(Long id, String nombre, Double facturacionAnual, Integer numeroVendedores, Long paisId) {
-        this.id = id;
-        this.nombre = nombre;
-        this.facturacionAnual = facturacionAnual;
-        this.numeroVendedores = numeroVendedores;
-        this.paisId = paisId;
-    }
-
-    // Constructor completo con todos los campos
-    public EmpresaDTO(Long id, String nombre, Double facturacionAnual, Integer numeroVendedores, Long paisId,
-            List<String> areas, List<String> vendedores, LocalDate fechaEntrada) {
-        this.id = id;
-        this.nombre = nombre;
-        this.facturacionAnual = facturacionAnual;
-        this.numeroVendedores = numeroVendedores;
-        this.paisId = paisId;
-        this.areas = areas;
-        this.vendedores = vendedores;
-        this.fechaEntrada = fechaEntrada;
-    }
-
-    // Getters y Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    // Removed sedePaisId to avoid confusion with paisId
-
-    public Double getFacturacionAnual() {
-        return facturacionAnual;
-    }
-
-    public void setFacturacionAnual(Double facturacionAnual) {
-        this.facturacionAnual = facturacionAnual;
-    }
-
-    public Integer getNumeroVendedores() {
-        return numeroVendedores;
-    }
-
-    public void setNumeroVendedores(Integer numeroVendedores) {
-        this.numeroVendedores = numeroVendedores;
-    }
-
+    
+    // Getters personalizados para compatibilidad con código existente
     public Long getPais() {
         return paisId;
     }
-
+    
     public void setPais(Long paisId) {
         this.paisId = paisId;
-    }
-
-    public List<String> getAreas() {
-        return areas;
-    }
-
-    public void setAreas(List<String> areas) {
-        this.areas = areas;
-    }
-
-    public List<String> getVendedores() {
-        return vendedores;
-    }
-
-    public void setVendedores(List<String> vendedores) {
-        this.vendedores = vendedores;
-    }
-
-    public LocalDate getFechaEntrada() {
-        return fechaEntrada;
-    }
-
-    public void setFechaEntrada(LocalDate fechaEntrada) {
-        this.fechaEntrada = fechaEntrada;
     }
 }

@@ -3,6 +3,9 @@ package com.holding.holding_management_system.service;
 import com.holding.holding_management_system.dto.PaisDTO;
 import com.holding.holding_management_system.model.Pais;
 import com.holding.holding_management_system.repository.PaisRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import com.holding.holding_management_system.dto.EmpresaDTO;
 import com.holding.holding_management_system.model.Empresa;
@@ -19,6 +22,7 @@ public class PaisService {
         this.paisRepository = paisRepository;
     }
 
+    @Cacheable(value = "paises", key = "'all'")
     public List<PaisDTO> obtenerTodos() {
         List<Pais> paises = paisRepository.findAll();
         return paises.stream()
@@ -26,18 +30,24 @@ public class PaisService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(value = "paises", key = "#id")
     public PaisDTO obtenerPorId(Long id) {
         Pais pais = paisRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + id));
         return convertToDTO(pais);
     }
 
+    @CacheEvict(value = "paises", allEntries = true)
     public PaisDTO guardar(PaisDTO paisDTO) {
         Pais pais = convertToEntity(paisDTO);
         Pais nuevoPais = paisRepository.save(pais);
         return convertToDTO(nuevoPais);
     }
 
+    @Caching(evict = {
+        @CacheEvict(value = "paises", key = "#id"),
+        @CacheEvict(value = "paises", key = "'all'")
+    })
     public PaisDTO actualizar(Long id, PaisDTO paisDTO) {
         Pais paisExistente = paisRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + id));
@@ -49,6 +59,10 @@ public class PaisService {
         return convertToDTO(paisActualizado);
     }
 
+    @Caching(evict = {
+        @CacheEvict(value = "paises", key = "#id"),
+        @CacheEvict(value = "paises", key = "'all'")
+    })
     public void eliminar(Long id) {
         paisRepository.deleteById(id);
     }
