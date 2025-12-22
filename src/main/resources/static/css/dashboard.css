@@ -1316,6 +1316,43 @@ td .btn-sm:last-child {
     color: white;
 }
 
+/* Estilo compacto para botones de acción en tablas (bordes coloreados, fondo blanco, sin texto) */
+.table tbody td .btn-sm {
+    background-color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 8px;
+    min-width: 34px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+}
+
+.table tbody td .btn-sm i {
+    font-size: 0.9rem;
+}
+
+.table tbody td .btn-sm span { display: none; }
+
+.table tbody td .btn-outline-primary {
+    color: var(--accent-color);
+    border: 2px solid var(--accent-color);
+    background-color: #ffffff;
+}
+
+.table tbody td .btn-outline-danger {
+    color: var(--danger-color);
+    border: 2px solid var(--danger-color);
+    background-color: #ffffff;
+}
+
+.table tbody td .btn-sm:hover {
+    transform: none;
+    box-shadow: none;
+    background-color: rgba(0,0,0,0.02);
+}
+
 /* Badges de estado */
 .badge {
     padding: 6px 12px;

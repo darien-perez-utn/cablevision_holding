@@ -110,13 +110,17 @@
                                         $487,000,000,000</td>
                                     <td>
                                         <a th:href="@{/admin/paises/edit/{id}(id=${pais.id})}"
-                                            class="btn btn-sm btn-warning">
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar país">
                                             <i class="fas fa-edit"></i>
+                                            <span class="d-none d-sm-inline"> Editar</span>
                                         </a>
                                         <a th:href="@{/admin/paises/delete/{id}(id=${pais.id})}"
-                                            class="btn btn-sm btn-danger"
-                                            onclick="return confirm('¿Está seguro de eliminar este país?')">
+                                           class="btn btn-sm btn-outline-danger"
+                                           title="Eliminar país"
+                                           onclick="return confirm('¿Está seguro de eliminar este país?')">
                                             <i class="fas fa-trash"></i>
+                                            <span class="d-none d-sm-inline"> Eliminar</span>
                                         </a>
                                     </td>
                                 </tr>
