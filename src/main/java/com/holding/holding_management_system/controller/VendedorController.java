@@ -6,7 +6,9 @@ import com.holding.holding_management_system.service.VendedorService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -21,16 +23,29 @@ public class VendedorController {
 
     // Endpoint para eliminar un vendedor
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarVendedor(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> eliminarVendedor(@PathVariable Long id) {
         vendedorService.eliminarVendedor(id);
-        return ResponseEntity.noContent().build();
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Vendedor eliminado correctamente");
+        response.put("title", "Vendedor eliminado");
+        
+        return ResponseEntity.ok(response);
     }
     
     // Endpoint para actualizar un vendedor
     @PutMapping("/{id}")
-    public ResponseEntity<VendedorDTO> actualizarVendedor(@PathVariable Long id, @RequestBody VendedorDTO vendedorDTO) {
+    public ResponseEntity<Map<String, Object>> actualizarVendedor(@PathVariable Long id, @RequestBody VendedorDTO vendedorDTO) {
         VendedorDTO vendedorActualizado = vendedorService.actualizarVendedor(id, vendedorDTO);
-        return ResponseEntity.ok(vendedorActualizado);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Vendedor actualizado exitosamente");
+        response.put("title", "Actualización exitosa");
+        response.put("data", vendedorActualizado);
+        
+        return ResponseEntity.ok(response);
     }
 
     // Endpoint para consultar todos los vendedores
@@ -62,20 +77,15 @@ public class VendedorController {
     
     // Endpoint para crear un vendedor
     @PostMapping
-    public ResponseEntity<Vendedor> guardar(@RequestBody VendedorDTO vendedorDTO) {
-        // Llama al servicio para guardar el vendedor y obtener el DTO
+    public ResponseEntity<Map<String, Object>> guardar(@RequestBody VendedorDTO vendedorDTO) {
         VendedorDTO nuevoVendedorDTO = vendedorService.guardar(vendedorDTO);
-
-        // Convierte el DTO a la entidad Vendedor
-        Vendedor nuevoVendedor = new Vendedor();
-        nuevoVendedor.setId(nuevoVendedorDTO.getId());
-        nuevoVendedor.setCodigo(nuevoVendedorDTO.getCodigo());
-        nuevoVendedor.setNombre(nuevoVendedorDTO.getNombre());
-        nuevoVendedor.setDireccion(nuevoVendedorDTO.getDireccion());
-        nuevoVendedor.setFechaCaptacion(nuevoVendedorDTO.getFechaCaptacion());
-        // Nota: Si necesitas asignar la empresa, hazlo aquí
-
-        // Devuelve el ResponseEntity con la entidad Vendedor
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevoVendedor);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Vendedor creado exitosamente");
+        response.put("title", "Operación exitosa");
+        response.put("data", nuevoVendedorDTO);
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

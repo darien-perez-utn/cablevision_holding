@@ -12,7 +12,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controlador REST para gestión de empresas.
@@ -51,9 +53,15 @@ public class EmpresaController {
 
     // Endpoint para eliminar una empresa
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarEmpresa(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> eliminarEmpresa(@PathVariable Long id) {
         empresaService.eliminarEmpresa(id);
-        return ResponseEntity.noContent().build();
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Empresa eliminada correctamente");
+        response.put("title", "Empresa eliminada");
+        
+        return ResponseEntity.ok(response);
     }
 
     // Endpoint para obtener los vendedores de una empresa
@@ -65,11 +73,18 @@ public class EmpresaController {
 
     // Endpoint para actualizar una empresa
     @PutMapping("/{id}")
-    public ResponseEntity<EmpresaDTO> actualizarEmpresa(
+    public ResponseEntity<Map<String, Object>> actualizarEmpresa(
             @PathVariable Long id, 
             @Valid @RequestBody EmpresaDTO empresaDTO) {
         EmpresaDTO empresaActualizada = empresaService.actualizarEmpresa(id, empresaDTO);
-        return ResponseEntity.ok(empresaActualizada);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Empresa actualizada exitosamente");
+        response.put("title", "Actualización exitosa");
+        response.put("data", empresaActualizada);
+        
+        return ResponseEntity.ok(response);
     }
 
     /**
@@ -106,8 +121,15 @@ public class EmpresaController {
     }
 
     @PostMapping
-    public ResponseEntity<EmpresaDTO> crearEmpresa(@Valid @RequestBody EmpresaDTO empresaDTO) {
+    public ResponseEntity<Map<String, Object>> crearEmpresa(@Valid @RequestBody EmpresaDTO empresaDTO) {
         EmpresaDTO nuevaEmpresa = empresaService.guardar(empresaDTO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevaEmpresa);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Empresa creada exitosamente");
+        response.put("title", "Operación exitosa");
+        response.put("data", nuevaEmpresa);
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

@@ -150,6 +150,81 @@
             fechaEntradaInput.max = new Date().toISOString().split('T')[0];
         });
     </script>
+    <script th:src="@{/js/notifications.js}"></script>
+    <script th:src="@{/js/notifications-helper.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const empresaId = document.querySelector('input[name="id"]').value;
+            const isEdit = empresaId && empresaId.trim() !== '';
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const jsonData = {
+                    nombre: formData.get('nombre'),
+                    facturacionAnual: parseFloat(formData.get('facturacionAnual')),
+                    fechaEntrada: formData.get('fechaEntrada'),
+                    numeroVendedores: parseInt(formData.get('numeroVendedores')),
+                    pais: {
+                        id: parseInt(formData.get('pais'))
+                    }
+                };
+                
+                if (isEdit) {
+                    jsonData.id = parseInt(empresaId);
+                }
+                
+                const url = isEdit ? `/api/empresas/${empresaId}` : '/api/empresas';
+                const method = isEdit ? 'PUT' : 'POST';
+                
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(jsonData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok && data.success) {
+                        // Usar el sistema de notificaciones global
+                        if (window.notificationSystem) {
+                            window.notificationSystem.addNotification(
+                                'success',
+                                data.title || 'Operación exitosa',
+                                data.message || 'Empresa guardada correctamente'
+                            );
+                        }
+                        
+                        setTimeout(() => {
+                            window.location.href = '/admin/empresas';
+                        }, 1500);
+                    } else {
+                        if (window.notificationSystem) {
+                            window.notificationSystem.addNotification(
+                                'error',
+                                data.title || 'Error',
+                                data.message || 'No se pudo guardar la empresa'
+                            );
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    if (window.notificationSystem) {
+                        window.notificationSystem.addNotification(
+                            'error',
+                            'Error de conexión',
+                            'No se pudo conectar con el servidor'
+                        );
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

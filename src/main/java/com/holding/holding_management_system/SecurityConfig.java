@@ -57,6 +57,9 @@ public class SecurityConfig {
                         // Endpoints de autenticación públicos
                         .requestMatchers("/auth/login", "/error").permitAll()
                         
+                        // Endpoint de información de usuario (requiere autenticación)
+                        .requestMatchers("/api/user/current").authenticated()
+                        
                         // Protección basada en roles usando constantes centralizadas
                         // Ventaja: Type-safe, refactoring seguro, auto-documentado
                         .requestMatchers("/admin/**").hasRole(RoleConstants.ROLE_ADMIN)
