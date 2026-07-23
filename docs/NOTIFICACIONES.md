@@ -1,8 +1,8 @@
-# 🔔 Sistema de Notificaciones
+# Sistema de Notificaciones
 
 Sistema de notificaciones en tiempo real implementado en todas las páginas de dashboard del sistema de gestión de holding.
 
-## ✨ Características
+## Características
 
 - **Notificaciones en tiempo real** con badge contador
 - **4 tipos de notificaciones**: success, info, warning, error
@@ -13,14 +13,14 @@ Sistema de notificaciones en tiempo real implementado en todas las páginas de d
 - **Eliminar notificaciones** individual o todas
 - **Responsive** adaptado a móviles y tablets
 
-## 📍 Ubicación
+## Ubicación
 
 El sistema está integrado en:
-- ✅ Dashboard Admin (`/admin/dashboard`)
-- ✅ Dashboard Vendedor (`/vendedor/dashboard`)
-- ✅ Dashboard Asesor (`/asesor/dashboard`)
+- Dashboard Admin (`/admin/dashboard`)
+- Dashboard Vendedor (`/vendedor/dashboard`)
+- Dashboard Asesor (`/asesor/dashboard`)
 
-## 🎨 Tipos de Notificaciones
+## Tipos de Notificaciones
 
 ### Success (Verde)
 ```javascript
@@ -42,7 +42,7 @@ addWarningNotification('Atención requerida', 'Hay 3 empresas pendientes de revi
 addErrorNotification('Error detectado', 'No se pudo conectar con el servidor');
 ```
 
-## 💻 Uso desde JavaScript
+## Uso desde JavaScript
 
 ### Agregar notificación
 ```javascript
@@ -68,29 +68,29 @@ notificationSystem.deleteNotification(notificationId);
 notificationSystem.clearAll();
 ```
 
-## 🔧 Uso desde Backend (Thymeleaf)
+## Uso desde Backend (Thymeleaf)
 
 Para mostrar notificaciones después de operaciones del backend, agrega este script en tus templates:
 
 ```html
 <script th:inline="javascript">
-    document.addEventListener('DOMContentLoaded', function() {
-        // Ejemplo: Notificación después de crear vendedor
-        /*[[${successMessage}]]*/ 
-        if (typeof successMessage !== 'undefined' && successMessage) {
-            addSuccessNotification('Operación exitosa', successMessage);
-        }
-        
-        // Ejemplo: Notificación de error
-        /*[[${errorMessage}]]*/ 
-        if (typeof errorMessage !== 'undefined' && errorMessage) {
-            addErrorNotification('Error', errorMessage);
-        }
-    });
+ document.addEventListener('DOMContentLoaded', function() {
+ // Ejemplo: Notificación después de crear vendedor
+ /*[[${successMessage}]]*/ 
+ if (typeof successMessage !== 'undefined' && successMessage) {
+ addSuccessNotification('Operación exitosa', successMessage);
+ }
+ 
+ // Ejemplo: Notificación de error
+ /*[[${errorMessage}]]*/ 
+ if (typeof errorMessage !== 'undefined' && errorMessage) {
+ addErrorNotification('Error', errorMessage);
+ }
+ });
 </script>
 ```
 
-## 📦 Integración en Nuevas Páginas
+## Integración en Nuevas Páginas
 
 ### 1. Agregar HTML del componente
 
@@ -98,35 +98,35 @@ En el header de tu página:
 
 ```html
 <header class="content-header">
-    <div class="header-left">
-        <h1>Título de la Página</h1>
-    </div>
-    <div class="header-right">
-        <!-- Sistema de Notificaciones -->
-        <div class="notification-container">
-            <button id="notificationBtn" class="notification-btn" title="Notificaciones">
-                <i class="fas fa-bell"></i>
-                <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
-            </button>
-            
-            <div id="notificationDropdown" class="notification-dropdown">
-                <div class="notification-header">
-                    <h6><i class="fas fa-bell me-2"></i>Notificaciones</h6>
-                    <div class="notification-header-actions">
-                        <button id="markAllRead" title="Marcar todo como leído">
-                            <i class="fas fa-check-double"></i>
-                        </button>
-                        <button id="clearAll" title="Limpiar todo">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    </div>
-                </div>
-                <div id="notificationList" class="notification-list">
-                    <!-- Notificaciones se cargan dinámicamente -->
-                </div>
-            </div>
-        </div>
-    </div>
+ <div class="header-left">
+ <h1>Título de la Página</h1>
+ </div>
+ <div class="header-right">
+ <!-- Sistema de Notificaciones -->
+ <div class="notification-container">
+ <button id="notificationBtn" class="notification-btn" title="Notificaciones">
+ <i class="fas fa-bell"></i>
+ <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+ </button>
+ 
+ <div id="notificationDropdown" class="notification-dropdown">
+ <div class="notification-header">
+ <h6><i class="fas fa-bell me-2"></i>Notificaciones</h6>
+ <div class="notification-header-actions">
+ <button id="markAllRead" title="Marcar todo como leído">
+ <i class="fas fa-check-double"></i>
+ </button>
+ <button id="clearAll" title="Limpiar todo">
+ <i class="fas fa-trash-alt"></i>
+ </button>
+ </div>
+ </div>
+ <div id="notificationList" class="notification-list">
+ <!-- Notificaciones se cargan dinámicamente -->
+ </div>
+ </div>
+ </div>
+ </div>
 </header>
 ```
 
@@ -146,27 +146,27 @@ Antes del cierre del `</body>`:
 <script th:src="@{/js/notifications.js}"></script>
 ```
 
-## 📁 Archivos del Sistema
+## Archivos del Sistema
 
 ```
 src/
 ├── main/
-│   └── resources/
-│       ├── static/
-│       │   ├── css/
-│       │   │   └── dashboard.css      # Estilos del sistema de notificaciones
-│       │   └── js/
-│       │       └── notifications.js   # Lógica completa del sistema
-│       └── templates/
-│           ├── admin/
-│           │   └── dashboard.html     # ✅ Implementado
-│           ├── vendedor/
-│           │   └── dashboard.html     # ✅ Implementado
-│           └── asesor/
-│               └── dashboard.html     # ✅ Implementado
+│ └── resources/
+│ ├── static/
+│ │ ├── css/
+│ │ │ └── dashboard.css # Estilos del sistema de notificaciones
+│ │ └── js/
+│ │ └── notifications.js # Lógica completa del sistema
+│ └── templates/
+│ ├── admin/
+│ │ └── dashboard.html # Implementado
+│ ├── vendedor/
+│ │ └── dashboard.html # Implementado
+│ └── asesor/
+│ └── dashboard.html # Implementado
 ```
 
-## 🎯 Casos de Uso Recomendados
+## Casos de Uso Recomendados
 
 ### Confirmación de operaciones CRUD
 ```javascript
@@ -195,41 +195,41 @@ addInfoNotification('Mantenimiento programado', 'El sistema estará en mantenimi
 addWarningNotification('Acción requerida', 'Tienes 3 asignaciones pendientes de revisión');
 ```
 
-## 🔐 Persistencia
+## Persistencia
 
 Las notificaciones se almacenan en `localStorage` con la clave `'notifications'`:
 
 ```javascript
 // Estructura de datos
 {
-    id: 1234567890,
-    type: 'success',
-    title: 'Título',
-    message: 'Mensaje detallado',
-    timestamp: '2025-12-20T10:30:00.000Z',
-    read: false
+ id: 1234567890,
+ type: 'success',
+ title: 'Título',
+ message: 'Mensaje detallado',
+ timestamp: '2025-12-20T10:30:00.000Z',
+ read: false
 }
 ```
 
 **Límite**: Máximo 50 notificaciones almacenadas.
 
-## 📱 Responsive
+## Responsive
 
 - **Desktop**: Dropdown alineado a la derecha del botón
 - **Mobile/Tablet**: Dropdown adaptado al ancho de la pantalla
 - **Toast**: Ajustado automáticamente en pantallas pequeñas
 
-## 🎨 Personalización
+## Personalización
 
 ### Cambiar colores
 En `dashboard.css`:
 
 ```css
 :root {
-    --success-color: #28a745;  /* Verde */
-    --info-color: #17a2b8;     /* Azul */
-    --warning-color: #ffc107;  /* Amarillo */
-    --error-color: #dc3545;    /* Rojo */
+ --success-color: #28a745; /* Verde */
+ --info-color: #17a2b8; /* Azul */
+ --warning-color: #ffc107; /* Amarillo */
+ --error-color: #dc3545; /* Rojo */
 }
 ```
 
@@ -239,8 +239,8 @@ En `notifications.js`:
 ```javascript
 // Línea 238 - Cambiar de 5000ms (5 segundos) al tiempo deseado
 setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 300);
+ toast.classList.remove('show');
+ setTimeout(() => toast.remove(), 300);
 }, 5000); // <-- Cambiar aquí
 ```
 
@@ -250,11 +250,11 @@ En `notifications.js`:
 ```javascript
 // Línea 76 - Cambiar de 50 al número deseado
 if (this.notifications.length > 50) {
-    this.notifications = this.notifications.slice(0, 50);
+ this.notifications = this.notifications.slice(0, 50);
 }
 ```
 
-## 🧪 Testing
+## Testing
 
 Para probar el sistema, abre la consola del navegador en cualquier dashboard:
 
@@ -275,14 +275,14 @@ addErrorNotification('Test Error', 'Esta es una notificación de error');
 console.log(notificationSystem.notifications);
 ```
 
-## ⚡ Performance
+## Performance
 
 - **Carga inicial**: < 10ms
 - **Render de notificaciones**: Virtualizado (solo muestra las visibles)
 - **Almacenamiento**: Optimizado con JSON compacto en localStorage
 - **Sin dependencias externas**: Vanilla JavaScript puro
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### El badge no aparece
 ```javascript
@@ -300,11 +300,11 @@ console.log(localStorage.getItem('notifications'));
 ```javascript
 // Verificar que el evento click esté registrado
 document.addEventListener('click', (e) => {
-    console.log('Click detectado:', e.target);
+ console.log('Click detectado:', e.target);
 });
 ```
 
-## 📝 TODO / Mejoras Futuras
+## TODO / Mejoras Futuras
 
 - [ ] Integración con backend (WebSocket para notificaciones en tiempo real)
 - [ ] Sonido al recibir notificación
@@ -316,6 +316,6 @@ document.addEventListener('click', (e) => {
 
 ---
 
-**Desarrollado por**: Sistema de Gestión de Holding  
-**Versión**: 1.0.0  
+**Desarrollado por**: Sistema de Gestión de Holding 
+**Versión**: 1.0.0 
 **Última actualización**: Diciembre 2025
